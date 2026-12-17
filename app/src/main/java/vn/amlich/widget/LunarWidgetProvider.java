@@ -27,6 +27,7 @@ public class LunarWidgetProvider extends AppWidgetProvider {
     static final String ACTION_NEXT = "vn.amlich.widget.NEXT";
     static final String ACTION_TODAY = "vn.amlich.widget.TODAY";
     static final String ACTION_MIDNIGHT = "vn.amlich.widget.MIDNIGHT";
+    static final String ACTION_NOOP = "vn.amlich.widget.NOOP";
 
     private static final String PREFS = "widget_state";
     private static final String KEY_OFFSET = "offset";
@@ -74,6 +75,9 @@ public class LunarWidgetProvider extends AppWidgetProvider {
     @Override
     public void onReceive(final Context context, Intent intent) {
         String action = intent.getAction();
+        if (ACTION_NOOP.equals(action)) {
+            return; // cú chạm vào nền widget: không làm gì cả
+        }
         if (ACTION_PREV.equals(action)) {
             shiftMonth(context, -1);
             updateAll(context);
@@ -223,6 +227,11 @@ public class LunarWidgetProvider extends AppWidgetProvider {
                         + " · năm " + LunarCalendar.canChi(lt[2])
                         + " · ngày " + LunarCalendar.canChiDay(td, tm, ty));
 
+        // ngày lễ: dòng ngày hôm nay chuyển sang đỏ
+        boolean todayOff = HolidayStore.isOff(ctx, ty, tm, td) || lt[0] == 1 || lt[0] == 15;
+        v.setTextColor(R.id.tv_solar_line, todayOff ? C_HOL : C_TEXT);
+        v.setTextColor(R.id.tv_lunar_line, todayOff ? C_HOL : C_LUNAR);
+
         String label = LunarCalendar.label(lt, ln);
         if (label.isEmpty() && HolidayStore.isOff(ctx, ty, tm, td)) {
             label = "Nghỉ lễ";
@@ -244,6 +253,8 @@ public class LunarWidgetProvider extends AppWidgetProvider {
 
         v.setTextViewText(R.id.tv_title, "Tháng " + (vm + 1) + ", " + vy);
         v.setViewVisibility(R.id.btn_today, offset != 0 ? View.VISIBLE : View.GONE);
+        // chạm vào nền widget thì không mở app (nút bên dưới vẫn bấm được)
+        v.setOnClickPendingIntent(R.id.widget_root, pending(ctx, ACTION_NOOP, 4));
         v.setOnClickPendingIntent(R.id.btn_prev, pending(ctx, ACTION_PREV, 1));
         v.setOnClickPendingIntent(R.id.btn_next, pending(ctx, ACTION_NEXT, 2));
         v.setOnClickPendingIntent(R.id.btn_today, pending(ctx, ACTION_TODAY, 3));
@@ -265,8 +276,9 @@ public class LunarWidgetProvider extends AppWidgetProvider {
             boolean isOff = HolidayStore.isOff(ctx, cy, cm, cd);
             boolean special = l[0] == 1 || l[0] == 15;
 
-            int sc = inMonth ? (isOff ? C_HOL : (isSun ? C_SUN : C_TEXT)) : (isOff ? C_HOL_DIM : C_DIM);
-            int lc = inMonth ? (special ? C_SPECIAL : C_LUNAR) : C_LUNAR_DIM;
+            boolean red = isOff || special; // chỉ lễ VN, mùng 1 và rằm mới đỏ
+            int sc = inMonth ? (red ? C_HOL : C_TEXT) : (red ? C_HOL_DIM : C_DIM);
+            int lc = inMonth ? (red ? C_HOL : C_LUNAR) : (red ? C_HOL_DIM : C_LUNAR_DIM);
             int bg = (isOff && inMonth) ? R.drawable.bg_off : 0;
             if (isToday) {
                 sc = C_INK;

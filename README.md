@@ -21,6 +21,14 @@ Widget màn hình chính: hàng đầu có nút ‹ (trái), tên tháng/năm đ
 
 Nhấn giữ chỗ trống trên màn hình chính → Widget → "Âm lịch Việt Nam" → kéo ra. Kéo viền để đổi kích thước (kéo cao hơn thì ô lịch rộng hơn).
 
+## Widget đồng hồ & thời tiết (4x2)
+
+- Đồng hồ có giây (do ô đồng hồ của hệ thống tự nhảy mỗi giây), ngày dương, ngày âm, thời tiết hiện tại và dự báo 5 ngày.
+- Thời tiết lấy từ Open-Meteo (miễn phí cho dùng cá nhân, không cần khóa API), làm mới khoảng 30 phút một lần.
+- Lần đầu: mở app → bấm "1. Cấp quyền vị trí". Muốn widget tự cập nhật khi bạn đi nơi khác thì bấm tiếp "2. Cho phép luôn luôn" (hệ thống sẽ mở màn hình cài đặt quyền để bạn chọn). Không cấp bước 2 thì widget dùng vị trí lần gần nhất bạn mở app.
+- Thêm widget: nhấn giữ màn hình chính → Widget → "Đồng hồ & thời tiết".
+- Tên khu vực lấy từ dịch vụ của máy (cần Google Play Services). Nếu máy không có thì hiện "Vị trí hiện tại".
+
 ## Cập nhật ngày nghỉ lễ mỗi năm
 
 Khi Chính phủ công bố lịch nghỉ năm mới (thường vào tháng 10–11 của năm trước), sửa file `app/src/main/assets/holidays.json` ngay trên GitHub:
